@@ -15,18 +15,15 @@ var to = new MailboxAddress("Nick", "nick@dometrain.com");
 message.To.Add(to);
 
 message.Subject = "Let's do a video about email!";
-message.Body = new TextPart(TextFormat.Html)
+
+var bb = new BodyBuilder
 {
-    Text = """
-    Hey Nick,
+    TextBody = "Hello world in plain Text",
+    HtmlBody = "<p>Hello world in <em>in HTML!</em></p>"
+};
+bb.Attachments.Add("dog.jpg");
 
-    Let's do a video about how to get started sending email with C# and .NET.
-    I think that would be awesome - What do you say ?
-
-    - Dylan
-    """
-}; // we are using raw string litteral here (introduced in C# 11 in 2022). We can create multi-line string and since closing tag is indented C# complier will
-   // strip the leading white space from each line.
+message.Body = bb.ToMessageBody();
 
 
 using var smtp = new SmtpClient();
