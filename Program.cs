@@ -1,6 +1,7 @@
 ﻿using MailKit.Net.Smtp;
 using MimeKit;
 using MimeKit.Text;
+using MimeKit.Utils;
 
 // mimeKit will be used to build the message. (Mulipurpose internal mail extension)
 // mailKit will be used to send the message
@@ -18,13 +19,18 @@ message.Subject = "Let's do a video about email!";
 
 var bb = new BodyBuilder
 {
-    TextBody = "Hello world in plain Text",
-    HtmlBody = "<p>Hello world in <em>in HTML!</em></p>"
+    TextBody = "Hello world in plain Text"
 };
-bb.Attachments.Add("dog.jpg");
 
+var imageEntity = bb.LinkedResources.Add("dog.jpg");// returns instance of mimeEntity
+imageEntity.ContentId = MimeUtils.GenerateMessageId();
+var htmlBody = $""" 
+<p> Hey, look - here's is picutre of my dogs</p>
+<img src="cid:{imageEntity.ContentId}" alt="puppy's dogs" />
+""";
+
+bb.HtmlBody = htmlBody;
 message.Body = bb.ToMessageBody();
-
 
 using var smtp = new SmtpClient();
 await smtp.ConnectAsync("localhost", 1025);
